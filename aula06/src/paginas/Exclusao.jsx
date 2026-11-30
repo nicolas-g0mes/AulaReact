@@ -7,6 +7,7 @@ export default function Exclusao()
   //pega o código que veio na URL (/exclusao/:codigo)
   const {codigo} = useParams();
   const [aluno, setAluno] = useState({});
+  const [aguardando, setAguardando] = useState(false);
   const navigate = useNavigate();
 
   async function carregar()
@@ -25,11 +26,30 @@ export default function Exclusao()
 
   async function excluir()
   {
-    const {error} = await supabase.from("alunos").delete().eq("codigo", codigo);
+    setAguardando(true);
 
-    if (error)
+    const resultadoNotas = await supabase
+      .from("notas")
+      .delete()
+      .eq("aluno_codigo", codigo);
+
+    if (resultadoNotas.error)
     {
-      alert("Erro ao excluir: " + error.message);
+      setAguardando(false);
+      alert("Erro ao excluir as notas do aluno: " + resultadoNotas.error.message);
+      return;
+    }
+
+    const resultadoAluno = await supabase
+      .from("alunos")
+      .delete()
+      .eq("codigo", codigo);
+
+    setAguardando(false);
+
+    if (resultadoAluno.error)
+    {
+      alert("As notas foram excluídas, mas não foi possível excluir o aluno: " + resultadoAluno.error.message);
       return;
     }
 
@@ -42,7 +62,9 @@ export default function Exclusao()
 
       <div className="conteudo">
 
-        <p>Deseja realmente excluir o aluno abaixo?</p>
+        <p>
+          Deseja realmente excluir o aluno abaixo? As notas dele também serão excluídas.
+        </p>
 
         <p>
           <b>Nome:</b> {aluno.nome} <br />
@@ -52,8 +74,9 @@ export default function Exclusao()
 
         <p>
               <input type="button"
-                     value="Excluir"
-                     onClick={excluir}/>
+                     value={aguardando ? "Aguarde..." : "Excluir"}
+                     onClick={excluir}
+                     disabled={aguardando}/>
             </p>
 
         <p>

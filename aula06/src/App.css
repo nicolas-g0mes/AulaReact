@@ -62,3 +62,10 @@ th
     background-color: #960000;
     color : white;
 }
+
+.resumo
+{
+    background-color: #f3e5e5;
+    border-left: 4px solid #960000;
+    padding: 8px;
+}
