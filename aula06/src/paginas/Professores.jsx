@@ -40,12 +40,13 @@ export default function Professores()
 
   async function salvar()
   {
-    if (nome.trim() === "" || email.trim() === "")
+    if (nome.trim() === "")
     {
-      alert("Informe o nome e o e-mail do professor.");
+      setMensagem("Informe o nome do professor.");
       return;
     }
 
+    setMensagem("");
     setAguardando(true);
 
     const professor = {
@@ -110,6 +111,25 @@ export default function Professores()
       return;
     }
 
+    const { count, error: erroConsulta } = await supabase
+      .from("disciplinas")
+      .select("codigo", { count: "exact", head: true })
+      .eq("professor_codigo", codigo);
+
+    if (erroConsulta)
+    {
+      alert("Erro ao consultar disciplinas do professor: " + erroConsulta.message);
+      return;
+    }
+
+    if (Number(count) > 0)
+    {
+      setMensagem(
+        `Este professor possui ${count} disciplina(s) vinculada(s). Altere ou exclua as disciplinas antes.`
+      );
+      return;
+    }
+
     const { error } = await supabase
       .from("professores")
       .delete()
@@ -132,11 +152,11 @@ export default function Professores()
 
   return (
     <div>
-      <h1>{codigoEdicao === null ? "Novo Professor" : "Alterar Professor"}</h1>
+      <h1>{codigoEdicao === null ? "Novo professor" : "Alterando professor"}</h1>
 
       <div className="conteudo">
         <p>
-          Nome do Professor<br />
+          Nome do professor<br />
           <input
             type="text"
             value={nome}

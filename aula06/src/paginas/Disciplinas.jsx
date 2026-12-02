@@ -60,17 +60,18 @@ export default function Disciplinas()
 
   async function salvar()
   {
-    if (nome.trim() === "" || carga === "" || codigoProfessor === "")
+    if (nome.trim() === "" || codigoProfessor === "")
     {
-      alert("Informe o nome, a carga horária e o professor.");
+      setMensagem("Informe o nome da disciplina e escolha o professor.");
       return;
     }
 
+    setMensagem("");
     setAguardando(true);
 
     const disciplina = {
       nome: nome.trim(),
-      carga_horaria: Number(carga),
+      carga_horaria: carga === "" ? null : Number(carga),
       professor_codigo: codigoProfessor
     };
 
@@ -120,15 +121,28 @@ export default function Disciplinas()
   {
     setCodigoEdicao(disciplina.codigo);
     setNome(disciplina.nome);
-    setCarga(disciplina.carga_horaria);
+    setCarga(disciplina.carga_horaria ?? "");
     setCodigoProfessor(disciplina.professor_codigo);
     setMensagem("");
   }
 
   async function excluir(codigo, nomeDisciplina)
   {
-    if (!window.confirm(`Deseja excluir a disciplina ${nomeDisciplina}?`))
+    if (!window.confirm(
+      `Deseja excluir a disciplina ${nomeDisciplina}? As notas da disciplina também serão excluídas.`
+    ))
     {
+      return;
+    }
+
+    const { error: erroNotas } = await supabase
+      .from("notas")
+      .delete()
+      .eq("disciplina_codigo", codigo);
+
+    if (erroNotas)
+    {
+      alert("Erro ao excluir notas da disciplina: " + erroNotas.message);
       return;
     }
 
@@ -155,15 +169,15 @@ export default function Disciplinas()
   function nomeProfessor(codigoProfessorDisciplina)
   {
     const professor = professores.find(
-      (item) => item.codigo === codigoProfessorDisciplina
+      (item) => String(item.codigo) === String(codigoProfessorDisciplina)
     );
 
-    return professor ? professor.nome : "Professor não encontrado";
+    return professor ? professor.nome : "(professor não encontrado)";
   }
 
   return (
     <div>
-      <h1>{codigoEdicao === null ? "Nova Disciplina" : "Alterar Disciplina"}</h1>
+      <h1>{codigoEdicao === null ? "Nova Disciplina" : "Alterando disciplina"}</h1>
 
       <div className="conteudo">
         <p>
@@ -181,17 +195,16 @@ export default function Disciplinas()
             type="number"
             value={carga}
             onChange={(event) => setCarga(event.target.value)}
-            min="1"
           />
         </p>
 
         <p>
-          Professor<br />
+          Professor responsável<br />
           <select
             value={codigoProfessor}
             onChange={(event) => setCodigoProfessor(event.target.value)}
           >
-            <option value="">Selecione um professor</option>
+            <option value="">Selecione...</option>
 
             {professores.map((professor) => (
               <option key={professor.codigo} value={professor.codigo}>

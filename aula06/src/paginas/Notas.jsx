@@ -62,7 +62,7 @@ export default function Notas()
   {
     if (alunoCodigo === "" || disciplinaCodigo === "" || nota === "")
     {
-      alert("Escolha o aluno, a disciplina e informe a nota.");
+      setMensagem("Escolha o aluno, a disciplina e informe a nota.");
       return;
     }
 
@@ -70,7 +70,7 @@ export default function Notas()
 
     if (!Number.isFinite(valorNota) || valorNota < 0 || valorNota > 10)
     {
-      alert("A nota deve estar entre 0 e 10.");
+      setMensagem("A nota deve estar entre 0 e 10.");
       return;
     }
 
@@ -82,10 +82,11 @@ export default function Notas()
 
     if (notaDuplicada)
     {
-      alert("Este aluno já possui nota nesta disciplina.");
+      setMensagem("Este aluno já possui nota nesta disciplina.");
       return;
     }
 
+    setMensagem("");
     setAguardando(true);
     const registro = {
       aluno_codigo: alunoCodigo,
@@ -168,7 +169,7 @@ export default function Notas()
 
   return (
     <div>
-      <h1>{codigoEdicao === null ? "Lançamento de Notas" : "Alterar Nota"}</h1>
+      <h1>{codigoEdicao === null ? "Lançamento de Notas" : "Alterando nota"}</h1>
 
       <div className="conteudo">
         <p>
@@ -177,7 +178,7 @@ export default function Notas()
             value={alunoCodigo}
             onChange={(event) => setAlunoCodigo(event.target.value)}
           >
-            <option value="">Selecione um aluno</option>
+            <option value="">Selecione...</option>
             {alunos.map((aluno) => (
               <option key={aluno.codigo} value={aluno.codigo}>
                 {aluno.nome}
@@ -192,7 +193,7 @@ export default function Notas()
             value={disciplinaCodigo}
             onChange={(event) => setDisciplinaCodigo(event.target.value)}
           >
-            <option value="">Selecione uma disciplina</option>
+            <option value="">Selecione...</option>
             {disciplinas.map((disciplina) => (
               <option key={disciplina.codigo} value={disciplina.codigo}>
                 {disciplina.nome}
